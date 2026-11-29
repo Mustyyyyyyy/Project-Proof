@@ -6,6 +6,8 @@ import { ProjectActions } from "../components/project-actions";
 import { SiteFooter } from "../components/site-footer";
 import { apiGet, type ProjectSummary } from "../lib/api";
 
+export const dynamic = "force-dynamic";
+
 interface FeaturedProfessional {
   id: string;
   username: string;
@@ -57,11 +59,12 @@ export default async function Home() {
   let professionalError = "";
   let categoryError = "";
   let opportunityError = "";
+  const requestOptions: RequestInit = { signal: AbortSignal.timeout(8_000) };
   const [projectResult, professionalResult, categoryResult, opportunityResult] = await Promise.allSettled([
-    apiGet<ProjectSummary[]>("/api/v1/projects?pageSize=3", undefined, { revalidateSeconds: 30 }),
-    apiGet<FeaturedProfessional[]>("/api/v1/profiles?limit=3", undefined, { revalidateSeconds: 30 }),
-    apiGet<Category[]>("/api/v1/categories", undefined, { revalidateSeconds: 30 }),
-    apiGet<Opportunity[]>("/api/v1/opportunities?pageSize=3", undefined, { revalidateSeconds: 30 }),
+    apiGet<ProjectSummary[]>("/api/v1/projects?pageSize=3", requestOptions, { revalidateSeconds: 30 }),
+    apiGet<FeaturedProfessional[]>("/api/v1/profiles?limit=3", requestOptions, { revalidateSeconds: 30 }),
+    apiGet<Category[]>("/api/v1/categories", requestOptions, { revalidateSeconds: 30 }),
+    apiGet<Opportunity[]>("/api/v1/opportunities?pageSize=3", requestOptions, { revalidateSeconds: 30 }),
   ]);
   if (projectResult.status === "fulfilled") projects = projectResult.value;
   else projectError = projectResult.reason instanceof Error ? projectResult.reason.message : "Featured projects could not be loaded.";
