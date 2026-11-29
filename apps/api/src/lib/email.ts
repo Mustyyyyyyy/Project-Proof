@@ -1,3 +1,5 @@
+import { APP_ORIGIN } from "./config.js";
+
 interface EmailInput {
   to: string;
   subject: string;
@@ -44,7 +46,7 @@ export function emailShell(title: string, content: string) {
 
 export async function sendWelcomeEmail(to: string, name: string) {
   const safeName = escapeHtml(name);
-  const appUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = APP_ORIGIN;
   await sendEmail({
     to,
     subject: "Welcome to ProjectProof — your work has a place here",
@@ -68,7 +70,7 @@ export async function sendNotificationEmail(to: string, name: string, title: str
   const safeName = escapeHtml(name);
   const safeTitle = escapeHtml(title);
   const safeBody = escapeHtml(body);
-  const appUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = APP_ORIGIN;
   const link = href && href.startsWith("/") ? `${escapeHtml(appUrl)}${escapeHtml(href)}` : `${escapeHtml(appUrl)}/dashboard`;
   await sendEmail({
     to,

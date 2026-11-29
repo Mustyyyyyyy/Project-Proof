@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://project-proof-six.vercel.app"),
   title: { default: "ProjectProof — Show what you can do", template: "%s | ProjectProof" },
   description: "Showcase real projects, discover talented people, and connect with opportunities.",
 };

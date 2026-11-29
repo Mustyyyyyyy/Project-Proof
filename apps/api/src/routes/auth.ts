@@ -6,6 +6,7 @@ import { OAuth2Client } from "google-auth-library";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
+import { APP_ORIGIN } from "../lib/config.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
 import { isEmailConfigured, sendPasswordResetEmail, sendWelcomeEmail } from "../lib/email.js";
 
@@ -107,8 +108,7 @@ function getGoogleOAuthClient() {
 }
 
 function googleLoginRedirect(path = "/login", error?: string) {
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
-  const target = new URL(path, frontendUrl);
+  const target = new URL(path, APP_ORIGIN);
   if (error) target.searchParams.set("error", error);
   return target.toString();
 }

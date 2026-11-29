@@ -61,18 +61,18 @@ Import the repository as one Vercel project using the repository root as the pro
 | `DIRECT_URL` | `api` | Neon direct PostgreSQL URL; retain `sslmode=require` and `channel_binding=require`, and include `connect_timeout=30`, `pool_timeout=30`. |
 | `JWT_ACCESS_SECRET` | `api` | Unique random secret, at least 32 characters. |
 | `JWT_REFRESH_SECRET` | `api` | A different unique random secret, at least 32 characters. |
-| `FRONTEND_URL` | `api` | The deployed app origin, such as `https://your-domain.example`; no trailing slash. Used for OAuth redirects and email links. |
-| `CORS_ORIGIN` | `api` | The deployed app origin. |
+| `FRONTEND_URL` | `api` | `https://project-proof-six.vercel.app` (no trailing slash). Used for OAuth redirects and email links. |
+| `CORS_ORIGIN` | `api` | `https://project-proof-six.vercel.app`. |
 | `GOOGLE_CLIENT_ID` | `api` | OAuth client ID, if Google sign-in is enabled. |
 | `GOOGLE_CLIENT_SECRET` | `api` | OAuth client secret, if Google sign-in is enabled. |
-| `GOOGLE_CALLBACK_URL` | `api` | `https://your-domain.example/api/v1/auth/google/callback`; register this exact URI with Google. |
+| `GOOGLE_CALLBACK_URL` | `api` | `https://project-proof-six.vercel.app/api/v1/auth/google/callback`; register this exact URI with Google. |
 | `CLOUDINARY_CLOUD_NAME` | `api` | Cloudinary cloud name, if image uploads are enabled. |
 | `CLOUDINARY_API_KEY` | `api` | Cloudinary API key, if image uploads are enabled. |
 | `CLOUDINARY_API_SECRET` | `api` | Cloudinary API secret, if image uploads are enabled. |
 | `RESEND_API_KEY` | `api` | Resend API key, if email is enabled. |
 | `EMAIL_FROM` | `api` | Sender address verified with Resend, e.g. `ProjectProof <noreply@your-domain.example>`. |
 | `NEXT_PUBLIC_API_URL` | `web` | Leave unset or empty; browser requests use same-origin `/api/...` and the Vercel rewrite. |
-| `NEXT_PUBLIC_APP_URL` | `api` | Optional fallback app origin; set to the same deployed app origin if used. |
+| `NEXT_PUBLIC_APP_URL` | `web` and `api` | `https://project-proof-six.vercel.app`. Used as the frontend metadata base and fallback app origin. |
 
 `API_SERVICE_URL` is injected by the `web`→`api` binding. `PORT` is provided by the runtime; do not hard-code it in Vercel settings. Set secrets in Vercel rather than committing them to the repository. Keep Production and Preview database/secret values appropriately separated.
 
@@ -107,7 +107,7 @@ Database-backed routes require a configured PostgreSQL connection and applied mi
    npm run db:deploy -w apps/api
    npm run db:generate -w apps/api
    ```
-2. Register a Google OAuth web client in Google Cloud. Add the exact callback URI `http://localhost:4000/api/v1/auth/google/callback` for local development and `https://your-domain.example/api/v1/auth/google/callback` for production. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, and `FRONTEND_URL` on the API service. Google OAuth cannot complete until Google Cloud has the matching callback URI.
+2. Register a Google OAuth web client in Google Cloud. Add the exact callback URI `http://localhost:4000/api/v1/auth/google/callback` for local development and `https://project-proof-six.vercel.app/api/v1/auth/google/callback` for production. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, and `FRONTEND_URL` on the API service. Google OAuth cannot complete until Google Cloud has the matching callback URI.
 3. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the API. The secret stays server-side; the API issues short-lived signed upload parameters, and the browser uploads image files directly to Cloudinary. Supported formats are JPG, PNG, WebP, and AVIF, up to 5 MB.
 4. Configure Resend with an API key and a sender address verified for your Resend account. Set `RESEND_API_KEY` and `EMAIL_FROM` in the API environment; emails cannot be delivered until these are set.
 5. Create an account and promote that exact email to the first administrator from the project root:
