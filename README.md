@@ -76,7 +76,7 @@ Import the repository as one Vercel project using the repository root as the pro
 
 `API_SERVICE_URL` is injected by the `web`→`api` binding. `PORT` is provided by the runtime; do not hard-code it in Vercel settings. Set secrets in Vercel rather than committing them to the repository. Keep Production and Preview database/secret values appropriately separated.
 
-Apply Prisma migrations against the production database before enabling registration with `npm run db:deploy -w apps/api`. The PostgreSQL database is hosted separately (for example, on Neon). The API build generates Prisma Client before compiling. The Express `src/vercel.ts` entrypoint exports the API app without starting the local HTTP/Socket.IO server; Vercel serverless functions do not maintain persistent WebSocket connections. Dashboard messaging uses authenticated polling in production.
+Apply Prisma migrations against the production database before enabling registration with `npm run db:deploy -w apps/api`. The PostgreSQL database is hosted separately (for example, on Neon). The API build generates Prisma Client before compiling; the web build does not generate it, avoiding concurrent writes to the shared client during Vercel's parallel service builds. The Express `src/app.ts` entrypoint exports the API app without starting the local HTTP/Socket.IO server; Vercel serverless functions do not maintain persistent WebSocket connections. Dashboard messaging uses authenticated polling in production.
 
 ## Implemented foundation
 

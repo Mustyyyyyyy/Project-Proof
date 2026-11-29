@@ -56,3 +56,5 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
   }
   res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong" } });
 });
+
+export default app;
