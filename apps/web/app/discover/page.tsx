@@ -4,12 +4,11 @@ import { Bookmark, Eye, Heart, Search, SlidersHorizontal } from "lucide-react";
 import { Navbar } from "../../components/navbar";
 import { apiGetResult, type ApiResult, type ProjectSummary } from "../../lib/api";
 
-const categories = [
-  ["All projects", ""],
-  ["Product design", "product-design"],
-  ["Software", "software-development"],
-  ["Architecture", "architecture"],
-];
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+}
 
 export default async function DiscoverPage({
   searchParams,
@@ -24,15 +23,20 @@ export default async function DiscoverPage({
   if (category) params.set("category", category);
   if (query) params.set("q", query);
   let projects: ProjectSummary[] = [];
+  let categories: Category[] = [];
   let pagination: ApiResult<ProjectSummary[]>["pagination"];
   let error = "";
-  try {
-    const result = await apiGetResult<ProjectSummary[]>(`/api/v1/projects?${params}`, undefined, { revalidateSeconds: 30 });
-    projects = result.data ?? [];
-    pagination = result.pagination;
-  } catch (reason) {
-    error = reason instanceof Error ? reason.message : "Projects could not be loaded.";
-  }
+  let categoryError = "";
+  const [projectResult, categoryResult] = await Promise.allSettled([
+    apiGetResult<ProjectSummary[]>(`/api/v1/projects?${params}`, undefined, { revalidateSeconds: 30 }),
+    apiGetResult<Category[]>("/api/v1/categories", undefined, { revalidateSeconds: 30 }),
+  ]);
+  if (projectResult.status === "fulfilled") {
+    projects = projectResult.value.data ?? [];
+    pagination = projectResult.value.pagination;
+  } else error = projectResult.reason instanceof Error ? projectResult.reason.message : "Projects could not be loaded.";
+  if (categoryResult.status === "fulfilled") categories = categoryResult.value.data ?? [];
+  else categoryError = categoryResult.reason instanceof Error ? categoryResult.reason.message : "Categories could not be loaded.";
   const pageLink = (nextPage: number) => {
     const next = new URLSearchParams(params);
     next.set("page", String(nextPage));
@@ -56,7 +60,8 @@ export default async function DiscoverPage({
           </div>
           <label className="sr-only" htmlFor="project-category">Category</label>
           <select id="project-category" name="category" defaultValue={category} className="h-11 rounded-md border border-neutral-200 bg-white px-3 text-sm">
-            {categories.map(([label, slug]) => <option key={label} value={slug}>{label}</option>)}
+            <option value="">All projects</option>
+            {categories.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
           </select>
           <label className="sr-only" htmlFor="project-sort">Sort projects</label>
           <select id="project-sort" name="sort" defaultValue={selectedSort} className="h-11 rounded-md border border-neutral-200 bg-white px-3 text-sm">
@@ -66,6 +71,7 @@ export default async function DiscoverPage({
           </select>
           <button className="inline-flex items-center justify-center gap-2 rounded-md bg-neutral-950 px-4 text-sm font-semibold text-white"><SlidersHorizontal size={16} /> Apply</button>
         </form>
+        {categoryError && <p role="alert" className="mb-5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{categoryError}</p>}
         <div className="grid gap-7 lg:grid-cols-[1fr_220px]">
           <div>
             {error ? (

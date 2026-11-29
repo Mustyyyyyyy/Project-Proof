@@ -10,6 +10,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [sessionChecked, setSessionChecked] = useState(false);
 
   useEffect(() => {
@@ -18,8 +19,14 @@ export function Navbar() {
       credentials: "include",
       signal: controller.signal,
     })
-      .then((response) => {
-        if (response.ok) setAuthenticated(true);
+      .then(async (response) => {
+        if (response.ok) {
+          const result = await response.json();
+          setAuthenticated(true);
+          setIsAdmin(result.data?.user?.role === "ADMIN");
+        } else if (response.status !== 401) {
+          console.error("Could not check the current session:", response.status);
+        }
         setSessionChecked(true);
       })
       .catch((error: unknown) => {
@@ -30,8 +37,6 @@ export function Navbar() {
       });
     return () => controller.abort();
   }, []);
-
-  if (!sessionChecked || authenticated) return null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur">
@@ -47,14 +52,23 @@ export function Navbar() {
           <Search size={17}/> Search projects, people, skills...
         </Link>
         <div className="hidden items-center gap-2 sm:flex">
-          <button className="p-2" aria-label="Notifications"><Bell size={19}/></button>
-          <button className="p-2" aria-label="Messages"><MessageCircle size={19}/></button>
-          <Link href="/login" className="px-3 py-2 text-sm font-semibold">Sign in</Link>
-          <Link href="/register" className="rounded-md bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Create account</Link>
+          {sessionChecked && authenticated ? (
+            <>
+              <Link href="/dashboard/notifications" className="rounded-md p-2 text-neutral-600 hover:bg-neutral-100" aria-label="Notifications" title="Notifications"><Bell size={19}/></Link>
+              <Link href="/dashboard/messages" className="rounded-md p-2 text-neutral-600 hover:bg-neutral-100" aria-label="Messages" title="Messages"><MessageCircle size={19}/></Link>
+              {isAdmin && <Link href="/admin" className="px-2 py-2 text-sm font-semibold text-neutral-600 hover:text-neutral-950">Admin</Link>}
+              <Link href="/dashboard" className="rounded-md bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Dashboard</Link>
+            </>
+          ) : sessionChecked ? (
+            <>
+              <Link href="/login" className="px-3 py-2 text-sm font-semibold">Sign in</Link>
+              <Link href="/register" className="rounded-md bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Create account</Link>
+            </>
+          ) : <span aria-hidden="true" className="h-10 w-36" />}
         </div>
         <button className="ml-auto p-2 sm:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button>
       </div>
-      {open && <div className="border-t border-neutral-200 bg-white px-5 py-4 sm:hidden"><nav className="flex flex-col gap-4 text-sm font-semibold"><Link href="/discover">Discover</Link><Link href="/professionals">Professionals</Link><Link href="/opportunities">Opportunities</Link><Link href="/login">Sign in</Link><Link href="/register">Create account</Link></nav></div>}
+      {open && <div className="border-t border-neutral-200 bg-white px-5 py-4 sm:hidden"><nav className="flex flex-col gap-4 text-sm font-semibold"><Link href="/discover" onClick={() => setOpen(false)}>Discover</Link><Link href="/professionals" onClick={() => setOpen(false)}>Professionals</Link><Link href="/opportunities" onClick={() => setOpen(false)}>Opportunities</Link>{sessionChecked && authenticated ? <><Link href="/dashboard" onClick={() => setOpen(false)}>Dashboard</Link><Link href="/dashboard/messages" onClick={() => setOpen(false)}>Messages</Link><Link href="/dashboard/notifications" onClick={() => setOpen(false)}>Notifications</Link>{isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>Administration</Link>}</> : sessionChecked ? <><Link href="/login" onClick={() => setOpen(false)}>Sign in</Link><Link href="/register" onClick={() => setOpen(false)}>Create account</Link></> : null}</nav></div>}
     </header>
   );
 }

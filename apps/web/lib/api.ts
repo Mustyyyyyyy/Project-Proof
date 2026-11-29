@@ -25,14 +25,20 @@ export interface ProjectSummary {
 }
 
 export interface ApiResult<T> {
-  data?: T;
+  data: T;
   error?: { message?: string };
-  pagination?: {
-    page: number;
-    pageSize: number;
-    total: number;
-    pages: number;
-  };
+  pagination?: ApiPagination;
+}
+
+export interface ApiPagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  pages: number;
+}
+
+export interface PaginatedApiResult<T> extends ApiResult<T> {
+  pagination: ApiPagination;
 }
 
 export interface ApiCacheOptions {
@@ -75,4 +81,14 @@ export async function apiGet<T>(
 ): Promise<T> {
   const body = await apiGetResult<T>(path, init, cacheOptions);
   return body.data;
+}
+
+export async function apiGetPaginated<T>(
+  path: string,
+  init?: RequestInit,
+  cacheOptions?: ApiCacheOptions,
+): Promise<PaginatedApiResult<T>> {
+  const body = await apiGetResult<T>(path, init, cacheOptions);
+  if (!body.pagination) throw new Error("The API response did not contain the expected pagination data.");
+  return { ...body, pagination: body.pagination };
 }

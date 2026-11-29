@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminShell } from "../../components/admin-shell";
 import { apiGet } from "../../lib/api";
+
+export const metadata: Metadata = {
+  title: "Administration",
+};
 
 interface AdminSession {
   user: { role: string };

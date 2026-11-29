@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminUserControls } from "../../../components/admin-moderation-controls";
-import { apiGet } from "../../../lib/api";
+import { apiGetPaginated, type PaginatedApiResult } from "../../../lib/api";
 
 interface AdminUser {
   id: string;
@@ -13,19 +13,14 @@ interface AdminUser {
   profile: { fullName: string; avatarUrl: string | null } | null;
   _count: { projects: number };
 }
-interface UserResponse {
-  data: AdminUser[];
-  pagination: { page: number; pageSize: number; total: number; pages: number };
-}
-
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const { q = "", page = "1" } = await searchParams;
   const params = new URLSearchParams({ page, pageSize: "30" });
   if (q) params.set("q", q);
-  let result: UserResponse | null = null;
+  let result: PaginatedApiResult<AdminUser[]> | null = null;
   let error = "";
   try {
-    result = await apiGet<UserResponse>(`/api/v1/admin/users?${params}`, { headers: { cookie: (await cookies()).toString() } });
+    result = await apiGetPaginated<AdminUser[]>(`/api/v1/admin/users?${params}`, { headers: { cookie: (await cookies()).toString() } });
   } catch (reason) {
     error = reason instanceof Error ? reason.message : "Users could not be loaded.";
   }

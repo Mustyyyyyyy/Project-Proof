@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { GoogleAuthLink } from "../../components/google-auth-link";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -29,7 +31,7 @@ export default function RegisterPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error?.message || "Unable to create account.");
-      window.location.assign("/dashboard");
+      router.replace("/dashboard");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to create account.");
     } finally {

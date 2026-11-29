@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminReportControls } from "../../../components/admin-moderation-controls";
-import { apiGet } from "../../../lib/api";
+import { apiGetPaginated, type PaginatedApiResult } from "../../../lib/api";
 
 interface AdminReport {
   id: string;
@@ -13,19 +13,14 @@ interface AdminReport {
   reporter: { id: string; username: string; email: string };
   project: { id: string; title: string; slug: string; visibility: string; deletedAt: string | null; creator: { username: string } };
 }
-interface ReportsResponse {
-  data: AdminReport[];
-  pagination: { page: number; pageSize: number; total: number; pages: number };
-}
-
 export default async function AdminReportsPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
   const { status = "OPEN", page = "1" } = await searchParams;
   const params = new URLSearchParams({ page, pageSize: "50" });
   if (["OPEN", "RESOLVED", "DISMISSED"].includes(status)) params.set("status", status);
-  let result: ReportsResponse | null = null;
+  let result: PaginatedApiResult<AdminReport[]> | null = null;
   let error = "";
   try {
-    result = await apiGet<ReportsResponse>(`/api/v1/admin/reports?${params}`, { headers: { cookie: (await cookies()).toString() } });
+    result = await apiGetPaginated<AdminReport[]>(`/api/v1/admin/reports?${params}`, { headers: { cookie: (await cookies()).toString() } });
   } catch (reason) {
     error = reason instanceof Error ? reason.message : "Reports could not be loaded.";
   }

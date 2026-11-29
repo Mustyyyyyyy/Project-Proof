@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminProjectControls } from "../../../components/admin-moderation-controls";
-import { apiGet } from "../../../lib/api";
+import { apiGetPaginated, type PaginatedApiResult } from "../../../lib/api";
 
 interface AdminProject {
   id: string;
@@ -17,19 +17,14 @@ interface AdminProject {
   creator: { id: string; username: string; email: string };
   _count: { reports: number };
 }
-interface ProjectsResponse {
-  data: AdminProject[];
-  pagination: { page: number; pageSize: number; total: number; pages: number };
-}
-
 export default async function AdminProjectsPage({ searchParams }: { searchParams: Promise<{ q?: string; includeDeleted?: string; page?: string }> }) {
   const { q = "", includeDeleted = "false", page = "1" } = await searchParams;
   const params = new URLSearchParams({ page, pageSize: "30", includeDeleted });
   if (q) params.set("q", q);
-  let result: ProjectsResponse | null = null;
+  let result: PaginatedApiResult<AdminProject[]> | null = null;
   let error = "";
   try {
-    result = await apiGet<ProjectsResponse>(`/api/v1/admin/projects?${params}`, { headers: { cookie: (await cookies()).toString() } });
+    result = await apiGetPaginated<AdminProject[]>(`/api/v1/admin/projects?${params}`, { headers: { cookie: (await cookies()).toString() } });
   } catch (reason) {
     error = reason instanceof Error ? reason.message : "Projects could not be loaded.";
   }
