@@ -60,11 +60,12 @@ export async function apiGetResult<T>(
     throw new Error("The ProjectProof API is unavailable. Start the API server and try again.");
   }
 
+  const responseText = await response.text();
   let body: ApiResult<T>;
   try {
-    body = (await response.json()) as ApiResult<T>;
+    body = JSON.parse(responseText) as ApiResult<T>;
   } catch {
-    throw new Error("The ProjectProof API returned an invalid response.");
+    throw new Error(`The ProjectProof API returned a non-JSON response (${response.status}).`);
   }
 
   if (!response.ok) {
