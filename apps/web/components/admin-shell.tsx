@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, BriefcaseBusiness, Flag, FolderKanban, LayoutDashboard, Tags, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { ThemeToggle } from "./theme-toggle";
 
 const links: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
@@ -25,7 +26,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="grid size-8 place-items-center rounded-md bg-neutral-950 text-xs text-white">PP</span>
               <span>ProjectProof <span className="font-medium text-neutral-500">Admin</span></span>
             </Link>
-            <Link href="/dashboard" className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-600 hover:text-neutral-950 lg:hidden"><ArrowLeft size={14} /> User dashboard</Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Link href="/dashboard" className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-600 hover:text-neutral-950 lg:hidden"><ArrowLeft size={14} /> User dashboard</Link>
+            </div>
           </div>
           <nav aria-label="Administration" className="flex gap-1 overflow-x-auto pb-1 lg:pb-0">
             {links.map(({ label, href, icon: Icon }) => {

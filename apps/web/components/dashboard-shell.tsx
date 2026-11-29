@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { ThemeToggle } from "./theme-toggle";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL
   || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
@@ -130,6 +131,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2 xl:flex">
+            <ThemeToggle />
             <Link href="/dashboard/projects/new" className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800">
               <Plus size={16} /> Add project
             </Link>
@@ -148,6 +150,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               {renderLinks(true)}
             </nav>
             <div className="mt-3 flex flex-col gap-2 border-t border-neutral-100 pt-3 sm:flex-row">
+              <ThemeToggle className="self-end sm:self-auto" />
               <Link href="/dashboard/projects/new" onClick={() => setMenuOpen(false)} className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white">
                 <Plus size={16} /> Add project
               </Link>

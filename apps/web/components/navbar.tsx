@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Menu, Search, Bell, MessageCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ThemeToggle } from "./theme-toggle";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL
   || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
@@ -52,6 +53,7 @@ export function Navbar() {
           <Search size={17}/> Search projects, people, skills...
         </Link>
         <div className="hidden items-center gap-2 sm:flex">
+          <ThemeToggle />
           {sessionChecked && authenticated ? (
             <>
               <Link href="/dashboard/notifications" className="rounded-md p-2 text-neutral-600 hover:bg-neutral-100" aria-label="Notifications" title="Notifications"><Bell size={19}/></Link>
@@ -66,7 +68,10 @@ export function Navbar() {
             </>
           ) : <span aria-hidden="true" className="h-10 w-36" />}
         </div>
-        <button className="ml-auto p-2 sm:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button>
+        <div className="ml-auto flex items-center gap-2 sm:hidden">
+          <ThemeToggle />
+          <button className="p-2" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button>
+        </div>
       </div>
       {open && <div className="border-t border-neutral-200 bg-white px-5 py-4 sm:hidden"><nav className="flex flex-col gap-4 text-sm font-semibold"><Link href="/discover" onClick={() => setOpen(false)}>Discover</Link><Link href="/professionals" onClick={() => setOpen(false)}>Professionals</Link><Link href="/opportunities" onClick={() => setOpen(false)}>Opportunities</Link>{sessionChecked && authenticated ? <><Link href="/dashboard" onClick={() => setOpen(false)}>Dashboard</Link><Link href="/dashboard/messages" onClick={() => setOpen(false)}>Messages</Link><Link href="/dashboard/notifications" onClick={() => setOpen(false)}>Notifications</Link>{isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>Administration</Link>}</> : sessionChecked ? <><Link href="/login" onClick={() => setOpen(false)}>Sign in</Link><Link href="/register" onClick={() => setOpen(false)}>Create account</Link></> : null}</nav></div>}
     </header>

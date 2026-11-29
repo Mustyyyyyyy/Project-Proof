@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { GoogleAuthLink } from "../../components/google-auth-link";
+import { ThemeToggle } from "../../components/theme-toggle";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
 
@@ -42,10 +43,13 @@ export default function RegisterPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-neutral-50 px-5 py-10">
       <form onSubmit={submit} className="w-full max-w-md rounded-lg border bg-white p-7">
-        <Link href="/" className="flex items-center gap-2 font-bold">
-          <span className="grid size-8 place-items-center rounded-md bg-blue-700 text-sm text-white">PP</span>
-          ProjectProof
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-bold">
+            <span className="grid size-8 place-items-center rounded-md bg-blue-700 text-sm text-white">PP</span>
+            ProjectProof
+          </Link>
+          <ThemeToggle />
+        </div>
         <h1 className="mt-8 text-3xl font-semibold">Create your portfolio</h1>
         <GoogleAuthLink label="Sign up with Google" />
         <div className="mt-5 flex items-center gap-3 text-xs text-neutral-400"><span className="h-px flex-1 bg-neutral-200" />OR CREATE AN ACCOUNT WITH EMAIL<span className="h-px flex-1 bg-neutral-200" /></div>

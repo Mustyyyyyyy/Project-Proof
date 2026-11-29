@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { ThemeToggle } from "../../components/theme-toggle";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL
   || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-neutral-50 px-5">
       <section className="w-full max-w-md rounded-lg border bg-white p-7">
-        <Link href="/" className="flex items-center gap-2 font-bold"><span className="grid size-8 place-items-center rounded-md bg-blue-700 text-sm text-white">PP</span>ProjectProof</Link>
+        <div className="flex items-center justify-between"><Link href="/" className="flex items-center gap-2 font-bold"><span className="grid size-8 place-items-center rounded-md bg-blue-700 text-sm text-white">PP</span>ProjectProof</Link><ThemeToggle /></div>
         {sent ? (
           <>
             <h1 className="mt-8 text-3xl font-semibold">Check your email</h1>

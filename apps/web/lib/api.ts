@@ -1,7 +1,7 @@
-const API_URL = process.env.API_SERVER_URL
-  || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "")
+const API_URL = process.env.API_SERVICE_URL
+  || process.env.API_SERVER_URL
   || process.env.NEXT_PUBLIC_API_URL
-  || "http://localhost:4000";
+  || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
 
 export interface ProjectSummary {
   id: string;
