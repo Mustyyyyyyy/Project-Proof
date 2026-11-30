@@ -20,6 +20,54 @@ interface UploadSignature {
   signature: string;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+async function readJsonResponse(response: Response, service: string): Promise<Record<string, unknown>> {
+  const text = await response.text();
+  try {
+    const body: unknown = JSON.parse(text);
+    if (isRecord(body)) return body;
+  } catch {
+    throw new Error(`${service} returned an invalid response (${response.status}).`);
+  }
+  throw new Error(`${service} returned an invalid response (${response.status}).`);
+}
+
+function parseUploadSignature(value: unknown): UploadSignature {
+  if (!isRecord(value) || !isRecord(value.params)
+    || typeof value.cloudName !== "string"
+    || typeof value.apiKey !== "string"
+    || typeof value.signature !== "string"
+    || typeof value.params.allowed_formats !== "string"
+    || typeof value.params.folder !== "string"
+    || typeof value.params.public_id !== "string"
+    || typeof value.params.timestamp !== "number"
+    || typeof value.params.overwrite !== "boolean") {
+    throw new Error("The server returned incomplete upload credentials. Check the Cloudinary configuration and try again.");
+  }
+  return {
+    cloudName: value.cloudName,
+    apiKey: value.apiKey,
+    signature: value.signature,
+    params: {
+      allowed_formats: value.params.allowed_formats,
+      folder: value.params.folder,
+      overwrite: value.params.overwrite,
+      public_id: value.params.public_id,
+      timestamp: value.params.timestamp,
+    },
+  };
+}
+
+function cloudinaryUploadError(message: string) {
+  if (/missing permissions/i.test(message) && /create/i.test(message)) {
+    return "Cloudinary denied the upload because this API key lacks Create/Upload permission. Enable Create/Upload for the key used by CLOUDINARY_API_KEY in Cloudinary Console, update CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in the Vercel API environment, then redeploy.";
+  }
+  return message || "Cloudinary could not store this image.";
+}
+
 export function CloudinaryImageField({
   label,
   name,
@@ -59,10 +107,13 @@ export function CloudinaryImageField({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ purpose }),
       });
-      const signatureBody = await signatureResponse.json();
+      const signatureBody = await readJsonResponse(signatureResponse, "The upload service");
       if (signatureResponse.status === 401) throw new Error("Sign in again before uploading an image.");
-      if (!signatureResponse.ok) throw new Error(signatureBody.error?.message || "A secure upload could not be started.");
-      const signed = signatureBody.data as UploadSignature;
+      const signatureError = isRecord(signatureBody.error) && typeof signatureBody.error.message === "string"
+        ? signatureBody.error.message
+        : "";
+      if (!signatureResponse.ok) throw new Error(signatureError || "A secure upload could not be started.");
+      const signed = parseUploadSignature(signatureBody.data);
 
       const formData = new FormData();
       for (const [key, value] of Object.entries(signed.params)) formData.set(key, String(value));
@@ -73,9 +124,12 @@ export function CloudinaryImageField({
         method: "POST",
         body: formData,
       });
-      const uploadBody = await uploadResponse.json();
+      const uploadBody = await readJsonResponse(uploadResponse, "Cloudinary");
+      const cloudinaryMessage = isRecord(uploadBody.error) && typeof uploadBody.error.message === "string"
+        ? uploadBody.error.message
+        : "";
       if (!uploadResponse.ok) {
-        throw new Error(uploadBody.error?.message || "Cloudinary could not store this image.");
+        throw new Error(cloudinaryUploadError(cloudinaryMessage));
       }
       if (typeof uploadBody.secure_url !== "string" || !uploadBody.secure_url.startsWith("https://res.cloudinary.com/")) {
         throw new Error("Cloudinary returned an invalid image URL.");

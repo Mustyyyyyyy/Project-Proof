@@ -67,7 +67,7 @@ Import the repository as one Vercel project using the repository root as the pro
 | `GOOGLE_CLIENT_SECRET` | `api` | OAuth client secret, if Google sign-in is enabled. |
 | `GOOGLE_CALLBACK_URL` | `api` | `https://project-proof-six.vercel.app/api/v1/auth/google/callback`; register this exact URI with Google. |
 | `CLOUDINARY_CLOUD_NAME` | `api` | Cloudinary cloud name, if image uploads are enabled. |
-| `CLOUDINARY_API_KEY` | `api` | Cloudinary API key, if image uploads are enabled. |
+| `CLOUDINARY_API_KEY` | `api` | Cloudinary API key with Create/Upload permission, if image uploads are enabled. |
 | `CLOUDINARY_API_SECRET` | `api` | Cloudinary API secret, if image uploads are enabled. |
 | `RESEND_API_KEY` | `api` | Resend API key, if email is enabled. |
 | `EMAIL_FROM` | `api` | Sender address verified with Resend, e.g. `ProjectProof <noreply@your-domain.example>`. |
@@ -108,7 +108,7 @@ Database-backed routes require a configured PostgreSQL connection and applied mi
    npm run db:generate -w apps/api
    ```
 2. Register a Google OAuth web client in Google Cloud. Add the exact callback URI `http://localhost:4000/api/v1/auth/google/callback` for local development and `https://project-proof-six.vercel.app/api/v1/auth/google/callback` for production. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, and `FRONTEND_URL` on the API service. Google OAuth cannot complete until Google Cloud has the matching callback URI.
-3. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the API. The secret stays server-side; the API issues short-lived signed upload parameters, and the browser uploads image files directly to Cloudinary. Supported formats are JPG, PNG, WebP, and AVIF, up to 5 MB.
+3. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the API. The API key must have **Create/Upload** permission in the Cloudinary Console; restricted keys without it are rejected with a missing `create` permission error. If you change or grant permissions to the key, update the matching key and secret in the Vercel API environment and redeploy. The secret stays server-side; the API issues short-lived signed upload parameters, and the browser uploads image files directly to Cloudinary. Profile avatars, profile covers, and project covers use the same upload flow. Supported formats are JPG, PNG, WebP, and AVIF, up to 5 MB.
 4. Configure Resend with an API key and a sender address verified for your Resend account. Set `RESEND_API_KEY` and `EMAIL_FROM` in the API environment; emails cannot be delivered until these are set.
 5. Create an account and promote that exact email to the first administrator from the project root:
    ```powershell
