@@ -4,8 +4,9 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { CloudinaryImageField } from "../../../../../components/cloudinary-image-field";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-  || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
+const API_URL = process.env.NODE_ENV === "development"
+  ? "http://localhost:4000"
+  : (process.env.NEXT_PUBLIC_API_URL || "");
 
 interface Category {
   id: string;

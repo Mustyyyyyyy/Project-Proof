@@ -29,7 +29,7 @@ export default function NewProjectPage() {
     const formData = new FormData(event.currentTarget);
     const categoryId = String(formData.get("categoryId") || "");
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
+      const apiUrl = process.env.NODE_ENV === "development" ? "http://localhost:4000" : (process.env.NEXT_PUBLIC_API_URL || "");
       const response = await fetch(`${apiUrl}/api/v1/projects`, {
         method: "POST",
         credentials: "include",

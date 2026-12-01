@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { GoogleAuthLink } from "../../components/google-auth-link";
 import { ThemeToggle } from "../../components/theme-toggle";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
+const API_URL = process.env.NODE_ENV === "development" ? "http://localhost:4000" : (process.env.NEXT_PUBLIC_API_URL || "");
 const googleErrorMessages: Readonly<Record<string, string>> = {
   google_not_configured: "Google sign-in is not configured on this server yet.",
   google_invalid_state: "The Google sign-in request could not be verified. Please try again.",
@@ -23,6 +23,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const displayedError = error || googleErrorMessages[searchParams.get("error") ?? ""] || "";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -67,7 +68,12 @@ function LoginForm() {
           <input name="email" type="email" required autoComplete="email" className="mt-2 h-11 w-full rounded-md border px-3" />
         </label>
         <label className="mt-4 block text-sm font-semibold">Password
-          <input name="password" type="password" required autoComplete="current-password" className="mt-2 h-11 w-full rounded-md border px-3" />
+          <div className="relative mt-2">
+            <input name="password" type={showPassword ? "text" : "password"} required autoComplete="current-password" className="h-11 w-full rounded-md border px-3 pr-11" />
+            <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-neutral-600 hover:text-neutral-950" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </label>
         <div className="mt-2 text-right"><Link href="/forgot-password" className="text-sm font-semibold text-blue-700 hover:underline">Forgot password?</Link></div>
         {displayedError && <p role="alert" className="mt-4 text-sm text-red-700">{displayedError}</p>}

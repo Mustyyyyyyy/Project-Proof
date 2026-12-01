@@ -47,7 +47,14 @@ export default async function ProfilePage({
       <Navbar />
       <main className="mx-auto max-w-7xl px-5 pb-16 lg:px-8">
         <div className="relative h-44 overflow-hidden rounded-b-lg bg-neutral-900 sm:h-52">
-          {profile?.coverUrl && <Image src={profile.coverUrl} alt="" fill className="object-cover" sizes="100vw" />}
+          {profile?.coverUrl ? (
+            <>
+              <Image src={profile.coverUrl} alt={`${profile.fullName} profile cover`} fill priority className="object-cover" sizes="100vw" />
+              <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/25 to-transparent" />
+            </>
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-neutral-900 to-neutral-800" />
+          )}
         </div>
         {error ? (
           <p role="alert" className="mt-8 rounded-lg border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">{error}</p>
@@ -56,9 +63,9 @@ export default async function ProfilePage({
             <section className="relative grid gap-6 px-2 sm:px-6 lg:grid-cols-[1fr_280px]">
               <div className="-mt-12 flex flex-col gap-5 sm:flex-row sm:items-end">
                 {profile.avatarUrl ? (
-                  <Image src={profile.avatarUrl} alt="" width={96} height={96} className="size-24 rounded-full border-4 border-white object-cover" />
+                  <Image src={profile.avatarUrl} alt={`${profile.fullName} profile photo`} width={96} height={96} priority className="size-24 shrink-0 rounded-full border-4 border-white object-cover shadow-lg" />
                 ) : (
-                  <span className="grid size-24 place-items-center rounded-full border-4 border-white bg-neutral-900 text-2xl font-bold text-white">{profile.fullName.slice(0, 2).toUpperCase()}</span>
+                  <span className="grid size-24 shrink-0 place-items-center rounded-full border-4 border-white bg-neutral-900 text-2xl font-bold text-white shadow-lg">{profile.fullName.slice(0, 2).toUpperCase()}</span>
                 )}
                 <div className="pb-1 mt-12">
                   <h1 className="flex items-center gap-2 text-3xl font-semibold">

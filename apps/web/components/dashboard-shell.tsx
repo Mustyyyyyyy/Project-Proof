@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -23,8 +24,9 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { ThemeToggle } from "./theme-toggle";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-  || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
+const API_URL = process.env.NODE_ENV === "development"
+  ? "http://localhost:4000"
+  : (process.env.NEXT_PUBLIC_API_URL || "");
 
 interface NavItem {
   label: string;
@@ -60,6 +62,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [displayName, setDisplayName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const isOverview = pathname === "/dashboard";
   const pageTitle = pageTitles[pathname]
     || (pathname.endsWith("/edit") ? "Edit project" : pathname.split("/").filter(Boolean).slice(1).map((part) => part.replaceAll("-", " ")).join(" / "));
@@ -70,7 +74,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       .then(async (response) => {
         if (!response.ok) return;
         const result = await response.json();
-        setIsAdmin(result.data?.user?.role === "ADMIN");
+        const user = result.data?.user;
+        setIsAdmin(user?.role === "ADMIN");
+        setDisplayName(user?.profile?.fullName || user?.username || "Your profile");
+        setAvatarUrl(typeof user?.profile?.avatarUrl === "string" ? user.profile.avatarUrl : "");
       })
       .catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
@@ -131,6 +138,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2 xl:flex">
+            {displayName && (
+              <Link href="/dashboard/profile/edit" className="flex items-center gap-2 rounded-md pr-2 text-sm font-semibold hover:text-blue-800" title="Edit profile">
+                {avatarUrl ? (
+                  <Image src={avatarUrl} alt="" width={36} height={36} className="size-9 rounded-full border border-neutral-200 object-cover" />
+                ) : (
+                  <span className="grid size-9 place-items-center rounded-full bg-blue-100 text-xs font-bold text-blue-900">{displayName.slice(0, 2).toUpperCase()}</span>
+                )}
+                <span className="max-w-32 truncate">{displayName}</span>
+              </Link>
+            )}
             <ThemeToggle />
             <Link href="/dashboard/projects/new" className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800">
               <Plus size={16} /> Add project
@@ -150,6 +167,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               {renderLinks(true)}
             </nav>
             <div className="mt-3 flex flex-col gap-2 border-t border-neutral-100 pt-3 sm:flex-row">
+              {displayName && (
+                <Link href="/dashboard/profile/edit" onClick={() => setMenuOpen(false)} className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold sm:mr-auto">
+                  {avatarUrl ? (
+                    <Image src={avatarUrl} alt="" width={36} height={36} className="size-9 rounded-full border border-neutral-200 object-cover" />
+                  ) : (
+                    <span className="grid size-9 place-items-center rounded-full bg-blue-100 text-xs font-bold text-blue-900">{displayName.slice(0, 2).toUpperCase()}</span>
+                  )}
+                  <span className="truncate">{displayName}</span>
+                </Link>
+              )}
               <ThemeToggle className="self-end sm:self-auto" />
               <Link href="/dashboard/projects/new" onClick={() => setMenuOpen(false)} className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white">
                 <Plus size={16} /> Add project

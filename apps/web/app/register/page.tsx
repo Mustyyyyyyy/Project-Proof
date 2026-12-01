@@ -6,12 +6,13 @@ import { FormEvent, useState } from "react";
 import { GoogleAuthLink } from "../../components/google-auth-link";
 import { ThemeToggle } from "../../components/theme-toggle";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
+const API_URL = process.env.NODE_ENV === "development" ? "http://localhost:4000" : (process.env.NEXT_PUBLIC_API_URL || "");
 
 export default function RegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,7 +65,12 @@ export default function RegisterPage() {
           <input name="email" type="email" required autoComplete="email" className="mt-2 h-11 w-full rounded-md border px-3" />
         </label>
         <label className="mt-4 block text-sm font-semibold">Password
-          <input name="password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" className="mt-2 h-11 w-full rounded-md border px-3" />
+          <div className="relative mt-2">
+            <input name="password" type={showPassword ? "text" : "password"} required minLength={8} maxLength={128} autoComplete="new-password" className="h-11 w-full rounded-md border px-3 pr-11" />
+            <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-neutral-600 hover:text-neutral-950" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </label>
         {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
         <button disabled={loading} className="mt-6 h-11 w-full rounded-md bg-blue-700 text-sm font-semibold text-white disabled:opacity-60">

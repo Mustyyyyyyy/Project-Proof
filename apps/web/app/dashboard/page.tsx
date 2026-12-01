@@ -13,6 +13,7 @@ interface SessionUser {
     professionalTitle: string | null;
     bio: string | null;
     avatarUrl: string | null;
+    coverUrl: string | null;
     location: string | null;
     country: string | null;
     website: string | null;
@@ -82,13 +83,22 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-col justify-between gap-5 rounded-xl border border-neutral-200 bg-white p-6 sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <p className="text-sm font-semibold text-blue-700">Your workspace</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Welcome back, {profile?.fullName ?? user.username}</h1>
-          <p className="mt-2 text-sm text-neutral-600">Keep your portfolio current and let your work open the next door.</p>
+      <section className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 sm:flex-row sm:items-center sm:p-8">
+        {profile?.coverUrl && <Image src={profile.coverUrl} alt="" fill sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />}
+        {profile?.coverUrl && <div className="absolute inset-0 bg-gradient-to-r from-neutral-950/75 via-neutral-950/45 to-neutral-950/15" />}
+        <div className="relative z-10 flex min-w-0 items-center gap-4">
+          {profile?.avatarUrl ? (
+            <Image src={profile.avatarUrl} alt="" width={72} height={72} className="size-[72px] shrink-0 rounded-full border-4 border-white object-cover shadow-md" />
+          ) : (
+            <span className="grid size-[72px] shrink-0 place-items-center rounded-full border-4 border-white bg-blue-100 text-xl font-bold text-blue-900">{(profile?.fullName ?? user.username).slice(0, 2).toUpperCase()}</span>
+          )}
+          <div className="min-w-0">
+            <p className={`text-sm font-semibold ${profile?.coverUrl ? "text-white/85" : "text-blue-700"}`}>Your workspace</p>
+            <h1 className={`mt-2 truncate text-3xl font-semibold tracking-tight ${profile?.coverUrl ? "text-white" : "text-neutral-950"}`}>Welcome back, {profile?.fullName ?? user.username}</h1>
+            <p className={`mt-2 text-sm ${profile?.coverUrl ? "text-white/85" : "text-neutral-600"}`}>Keep your portfolio current and let your work open the next door.</p>
+          </div>
         </div>
-        <Link href="/dashboard/projects/new" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800">
+        <Link href="/dashboard/projects/new" className="relative z-10 inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800">
           <Plus size={17} /> Add a project
         </Link>
       </section>

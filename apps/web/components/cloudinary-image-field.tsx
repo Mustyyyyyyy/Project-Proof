@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-  || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
+const API_URL = process.env.NODE_ENV === "development"
+  ? "http://localhost:4000"
+  : (process.env.NEXT_PUBLIC_API_URL || "");
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
